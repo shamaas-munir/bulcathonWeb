@@ -1,0 +1,18 @@
+# Private: sent to judges separately, never committed
+SOLUTION-KEY.md
+
+# Test tooling output
+node_modules/
+tests/node_modules/
+tests/screenshots/
+tests/test-results/
+tests/playwright-report/
+
+# Impeccable runtime (keep surfaces/, config.json, design.json)
+.impeccable/review/
+.impeccable/config.local.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/

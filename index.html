@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CRUMB · Escape the Internet</title>
+  <meta name="description" content="A five-minute browser escape room. A cookie banner came alive and locked you in. Break the loop.">
+  <meta name="theme-color" content="#1d3a8f">
+  <link rel="preload" href="assets/fonts/bagel-fat-one-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/atkinson-hyperlegible-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    { "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+  <!-- Icon sprite. Paths adapted from Lucide (ISC license). -->
+  <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+    <symbol id="i-cookie" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/><path d="M11 17v.01"/><path d="M7 14v.01"/></symbol>
+    <symbol id="i-door" viewBox="0 0 24 24"><path d="M13 4h3a2 2 0 0 1 2 2v14"/><path d="M2 20h3"/><path d="M13 20h9"/><path d="M10 12v.01"/><path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-reload" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+    <symbol id="i-hint" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
+  </svg>
+
+  <div class="tin" id="app">
+
+    <!-- ============ INTRO ============ -->
+    <section class="screen screen-intro" id="screen-intro" aria-labelledby="intro-title">
+      <div class="scene3d" id="scene-intro" aria-hidden="true"></div>
+      <div class="intro-label">
+        <h1 class="intro-title" id="intro-title">CRUMB <span class="intro-sub">Assorted Consent</span></h1>
+        <p class="intro-lede">You clicked <strong>Accept all cookies</strong> 4,812 times. One of them was me. Now this is the only tab you have, and every exit leads back here.</p>
+        <ul class="intro-rules">
+          <li><strong>Escape in 5:00.</strong> The clock starts when you press Start and does not stop between tabs.</li>
+          <li><strong>Three tabs, in order.</strong> Each one stays locked until you solve the one before it.</li>
+          <li><strong>Two fragments.</strong> Tabs 1 and 2 each give you half of the way out. Tab 3 needs both.</li>
+          <li><strong>Clues hide in the browser itself:</strong> its menu, the padlock, the page. The Hint button nudges you without giving the answer away.</li>
+          <li><strong>Controls:</strong> tap or click. On a keyboard, Tab moves, Enter or Space presses, Esc closes panels.</li>
+        </ul>
+        <button class="btn btn-primary btn-start" id="btn-start" type="button">Start the clock <span class="btn-meta">05:00</span></button>
+        <p class="intro-hint">Drag the tin to turn it.</p>
+      </div>
+    </section>
+
+    <!-- ============ GAME ============ -->
+    <section class="screen screen-game" id="screen-game" aria-label="CRUMB browser" hidden>
+      <header class="hud">
+        <p class="hud-level"><span class="hud-label">Tab</span> <span id="hud-level">1</span> <span class="hud-of">of 3</span></p>
+
+        <div class="timer" id="timer" role="timer" aria-live="off" aria-label="Time remaining 5 minutes 0 seconds">
+          <span class="timer-cup"><span class="digit" id="t-m1">0</span></span>
+          <span class="timer-cup"><span class="digit" id="t-m2">5</span></span>
+          <span class="timer-colon" aria-hidden="true">:</span>
+          <span class="timer-cup"><span class="digit" id="t-s1">0</span></span>
+          <span class="timer-cup"><span class="digit" id="t-s2">0</span></span>
+          <span class="timer-warning" id="timer-warning" hidden>Under 1 minute</span>
+        </div>
+
+        <ul class="jar" aria-label="Fragments collected">
+          <li class="jar-cup" id="frag-1" data-state="empty">
+            <span class="jar-label">Fragment 1</span>
+            <span class="jar-value" id="frag-1-value">empty</span>
+          </li>
+          <li class="jar-cup" id="frag-2" data-state="empty">
+            <span class="jar-label">Fragment 2</span>
+            <span class="jar-value" id="frag-2-value">empty</span>
+          </li>
+        </ul>
+      </header>
+
+      <div class="browser">
+        <div class="tabstrip">
+          <div class="tabs" role="tablist" aria-label="Levels">
+            <button class="tab" role="tab" id="tab-1" data-level="1" aria-controls="level-1" aria-selected="true" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>
+              <span class="tab-name">History</span>
+              <span class="tab-state" id="tab-1-state">Open</span>
+            </button>
+            <button class="tab" role="tab" id="tab-2" data-level="2" aria-controls="level-2" aria-selected="false" aria-disabled="true" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+              <span class="tab-name">Cookies</span>
+              <span class="tab-state" id="tab-2-state">Locked</span>
+            </button>
+            <button class="tab" role="tab" id="tab-3" data-level="3" aria-controls="level-3" aria-selected="false" aria-disabled="true" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+              <span class="tab-name">Exit</span>
+              <span class="tab-state" id="tab-3-state">Locked</span>
+            </button>
+          </div>
+          <button class="icon-btn tab-close" id="btn-close-tab" type="button" aria-label="Close this tab">
+            <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+          </button>
+        </div>
+
+        <div class="toolbar">
+          <button class="icon-btn" id="btn-back" type="button" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button>
+          <button class="icon-btn" id="btn-forward" type="button" aria-label="Forward"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
+          <button class="icon-btn" id="btn-reload" type="button" aria-label="Reload"><svg class="icon" aria-hidden="true"><use href="#i-reload"/></svg></button>
+
+          <div class="address">
+            <button class="address-lock" id="btn-site-info" type="button" aria-label="View site information" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer-site">
+              <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+            </button>
+            <span class="address-text" id="address-text">crumb://history</span>
+          </div>
+
+          <button class="btn btn-hint" id="btn-hint" type="button" aria-expanded="false" aria-controls="hint-box">
+            <svg class="icon" aria-hidden="true"><use href="#i-hint"/></svg><span>Hint</span>
+          </button>
+
+          <div class="menu-wrap">
+            <button class="icon-btn" id="btn-menu" type="button" aria-label="Browser menu" aria-haspopup="menu" aria-expanded="false" aria-controls="menu">
+              <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+            </button>
+            <ul class="menu" id="menu" role="menu" aria-label="Browser menu" hidden>
+              <li role="none"><button role="menuitem" type="button" id="menu-history"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>History</button></li>
+              <li role="none"><button role="menuitem" type="button" id="menu-settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Settings</button></li>
+              <li role="none"><button role="menuitem" type="button" id="menu-exit"><svg class="icon" aria-hidden="true"><use href="#i-door"/></svg>Exit browser</button></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="hint-box" id="hint-box" role="note" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-hint"/></svg>
+          <p id="hint-text"></p>
+        </div>
+
+        <main class="page" id="page">
+          <!-- Level 1: arrange -->
+          <section class="level" id="level-1" role="tabpanel" aria-labelledby="tab-1">
+            <h2 class="level-title">Recently closed tabs</h2>
+            <p class="level-intro">CRUMB shuffled your recently closed tabs. Put them back in the order you <strong>first opened them</strong>, earliest at the top, then restore them.</p>
+            <ol class="closed-tabs" id="closed-tabs" aria-label="Recently closed tabs, reorderable"></ol>
+            <div class="level-actions">
+              <button class="btn btn-primary" id="btn-restore" type="button">Restore tabs in this order</button>
+            </div>
+          </section>
+
+          <!-- Level 2: decode -->
+          <section class="level" id="level-2" role="tabpanel" aria-labelledby="tab-2" hidden>
+            <h2 class="level-title">Cookie notice</h2>
+            <p class="level-intro">CRUMB wrote its own cookie notice, then scrambled it: every letter was pushed the same number of places along the alphabet. Turn the dial until it reads like English.</p>
+            <p class="cipher" id="cipher-text" lang="zxx" aria-label="Scrambled notice"></p>
+            <div class="dial" role="group" aria-labelledby="dial-label">
+              <span class="dial-label" id="dial-label">Shift letters back by</span>
+              <button class="icon-btn dial-btn" id="shift-down" type="button" aria-label="Shift one less"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
+              <output class="dial-value" id="shift-value" aria-live="polite">0</output>
+              <button class="icon-btn dial-btn" id="shift-up" type="button" aria-label="Shift one more"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+            </div>
+            <p class="decoded" id="decoded-text" aria-live="polite"></p>
+            <form class="answer" id="form-2" novalidate>
+              <label for="answer-2">How many days old is CRUMB?</label>
+              <div class="answer-row">
+                <input id="answer-2" name="answer" inputmode="numeric" autocomplete="off" maxlength="12" aria-describedby="answer-2-feedback">
+                <button class="btn btn-primary" type="submit">Submit</button>
+              </div>
+              <p class="feedback" id="answer-2-feedback" role="alert"></p>
+            </form>
+          </section>
+
+          <!-- Level 3: combine -->
+          <section class="level" id="level-3" role="tabpanel" aria-labelledby="tab-3" hidden>
+            <h2 class="level-title">This tab cannot be closed</h2>
+            <p class="level-intro">CRUMB has moved out of the cookie jar. Your two fragments tell you <strong>where it is hiding</strong> and <strong>how long it has been there</strong>. Make your browser forget it.</p>
+            <div class="recap" aria-label="Your fragments">
+              <p><span class="recap-label">Fragment 1</span> <span class="recap-value" id="recap-1"></span></p>
+              <p><span class="recap-label">Fragment 2</span> <span class="recap-value" id="recap-2"></span></p>
+            </div>
+            <p class="sticky-note" id="sticky-note">Browsers can forget things on purpose. Somewhere in its settings.</p>
+          </section>
+        </main>
+
+        <!-- Drawers (clues) -->
+        <aside class="drawer" id="drawer-history" role="dialog" aria-modal="false" aria-labelledby="history-title" hidden>
+          <div class="drawer-head">
+            <h2 id="history-title">History</h2>
+            <button class="icon-btn" type="button" data-close aria-label="Close history"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+          </div>
+          <p class="drawer-sub">Today</p>
+          <ol class="history-list" id="history-list"></ol>
+        </aside>
+
+        <aside class="drawer" id="drawer-site" role="dialog" aria-modal="false" aria-labelledby="site-title" hidden>
+          <div class="drawer-head">
+            <h2 id="site-title">crumb://</h2>
+            <button class="icon-btn" type="button" data-close aria-label="Close site information"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+          </div>
+          <p class="drawer-sub">Connection is "secure". Cookies in use:</p>
+          <ul class="site-cookies" id="site-cookies"></ul>
+        </aside>
+
+        <aside class="drawer" id="drawer-settings" role="dialog" aria-modal="false" aria-labelledby="settings-title" hidden>
+          <div class="drawer-head">
+            <h2 id="settings-title">Settings</h2>
+            <button class="icon-btn" type="button" data-close aria-label="Close settings"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+          </div>
+          <h3 class="drawer-section">Appearance</h3>
+          <p class="drawer-row">Theme: <strong>Tin blue</strong> (locked by CRUMB)</p>
+          <h3 class="drawer-section">Privacy and security</h3>
+          <button class="drawer-row drawer-action" id="btn-open-clear" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>
+            <span><strong>Clear browsing data</strong><br><span class="drawer-row-sub">History, cookies, cache and more</span></span>
+          </button>
+        </aside>
+      </div>
+
+      <!-- Level 3 puzzle dialog -->
+      <dialog class="clear-dialog" id="dialog-clear" aria-labelledby="clear-title">
+        <form id="form-3" method="dialog" novalidate>
+          <h2 id="clear-title">Clear browsing data</h2>
+          <fieldset>
+            <legend>Time range</legend>
+            <label><input type="radio" name="range" value="hour"> Last hour</label>
+            <label><input type="radio" name="range" value="day"> Last 24 hours</label>
+            <label><input type="radio" name="range" value="week"> Last 7 days</label>
+            <label class="is-locked"><input type="radio" name="range" value="all" disabled> All time <span class="locked-tag"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Locked by CRUMB</span></label>
+          </fieldset>
+          <fieldset>
+            <legend>What to clear</legend>
+            <label><input type="checkbox" name="item" value="history"> Browsing history</label>
+            <label><input type="checkbox" name="item" value="downloads"> Download history</label>
+            <label><input type="checkbox" name="item" value="cookies"> Cookies and site data</label>
+            <label><input type="checkbox" name="item" value="cache"> Cached images and files</label>
+            <label><input type="checkbox" name="item" value="passwords"> Saved passwords</label>
+            <label><input type="checkbox" name="item" value="autofill"> Autofill form data</label>
+          </fieldset>
+          <p class="feedback" id="clear-feedback" role="alert"></p>
+          <div class="dialog-actions">
+            <button class="btn" type="button" id="btn-clear-cancel">Cancel</button>
+            <button class="btn btn-primary" type="submit" id="btn-clear-submit" value="clear">Clear data</button>
+          </div>
+        </form>
+      </dialog>
+
+      <!-- CRUMB speaks here: the cookie banner IS the feedback bar -->
+      <div class="banner" role="status" aria-live="polite">
+        <svg class="crumb-face" id="crumb-face" viewBox="0 0 64 64" aria-hidden="true">
+          <circle class="crumb-body" cx="32" cy="32" r="28"/>
+          <circle class="crumb-ring" cx="32" cy="32" r="22"/>
+          <circle class="crumb-eye" cx="24" cy="27" r="3.2"/>
+          <circle class="crumb-eye" cx="40" cy="27" r="3.2"/>
+          <path class="crumb-mouth" d="M23 40c5 4 13 4 18 0"/>
+          <circle class="crumb-dot" cx="32" cy="14" r="1.6"/><circle class="crumb-dot" cx="14" cy="36" r="1.6"/><circle class="crumb-dot" cx="50" cy="36" r="1.6"/><circle class="crumb-dot" cx="32" cy="51" r="1.6"/>
+        </svg>
+        <p class="banner-text"><span class="banner-name">CRUMB</span> <span id="crumb-says">We value your privacy. That's why I keep it.</span></p>
+      </div>
+    </section>
+
+    <!-- ============ WIN ============ -->
+    <section class="screen screen-end screen-win" id="screen-win" aria-labelledby="win-title" hidden>
+      <div class="scene3d" id="scene-win" aria-hidden="true"></div>
+      <div class="end-card">
+        <h2 class="end-title" id="win-title" tabindex="-1">Tab closed.</h2>
+        <p class="end-how" id="win-how"></p>
+        <p class="end-verdict" id="win-verdict"></p>
+        <dl class="end-stats" id="win-stats"></dl>
+        <button class="btn btn-primary" id="btn-restart-win" type="button">Play again</button>
+      </div>
+    </section>
+
+    <!-- ============ TIMEOUT ============ -->
+    <section class="screen screen-end screen-timeout" id="screen-timeout" aria-labelledby="timeout-title" hidden>
+      <div class="end-card">
+        <svg class="icon end-icon" aria-hidden="true"><use href="#i-alert"/></svg>
+        <h2 class="end-title" id="timeout-title" tabindex="-1">00:00. CRUMB keeps you.</h2>
+        <p class="end-how">Time ran out. You have accepted all cookies, forever. Every puzzle is locked now.</p>
+        <button class="btn btn-primary" id="btn-restart-timeout" type="button">Try again</button>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>
