@@ -21,6 +21,7 @@ A 5-minute web escape room. **CRUMB** is a cookie-consent banner that became sel
 | Icons | Inline SVG sprite in `index.html` (paths adapted from Lucide, ISC) | No emoji icons |
 | Sound | Generated with the Web Audio API in `js/sfx.js`, no audio files | No assets to fetch |
 | Design skill | Impeccable (`/impeccable`), installed globally | Avoids the generic AI look |
+| Puzzle originality | History/cookie puzzles replaced (now: reverse CAPTCHA + pop-up storm) | The brief's own example is a history clue, and most teams will build it |
 
 ## 3. Visual direction (binding)
 
@@ -35,6 +36,8 @@ A 5-minute web escape room. **CRUMB** is a cookie-consent banner that became sel
 
 Palette: `--tin #1d3a8f` `--tin-dark #142a6b` `--tin-light #2f55b8` `--gold #d4a84b` `--gold-dark #9c7426` `--gold-light #f0d58c` `--paper #f7f8fb` `--paper-shade #e6e9f2` `--ink #16213f` `--ink-soft #3a4670` `--biscuit #e0a955` `--biscuit-edge #b9792c` `--biscuit-light #f1c983` `--jam #c8323c`
 
+**Palette update (user request, 2026-12-16): full candy-tin palette for a game feel.** Tin blue stays the ground and gold the ornaments. New roles: --sun #ffc93c for primary actions and the timer, --pink #ff6fae for CRUMB, ads and danger fills (error text stays --jam), --mint #2ec4a0 for success and solved states, --grape #8b5cf6 for hints and clues. Each tab has its own colour: Captcha mint, Pop-ups pink, Exit sun. Text contrast stays at 4.5:1 or better, and colour always comes with text or an icon.
+
 ## 4. Required gameplay (from the brief, and judged)
 
 - [ ] Intro explains the goal and controls. A single 05:00 countdown starts **only** on Start and runs across all 3 levels
@@ -44,26 +47,30 @@ Palette: `--tin #1d3a8f` `--tin-dark #142a6b` `--tin-light #2f55b8` `--gold #d4a
 - [ ] A win stops the clock and shows how the player escaped
 - [ ] At 00:00 a timeout screen appears and all actions are disabled. **A late submit never wins**
 - [ ] Restart after either ending resets the timer, fragments, clues, hints and locks
-- [ ] At least 2 different mechanics (we have 3: arrange, decode, configure)
+- [ ] At least 2 different mechanics (we have 3: select + switch perspective, discriminate + deduce, configure)
 - [ ] Level and time are always shown. Touch on mobile, keyboard on desktop. Colour is always paired with text or an icon
 
 ## 5. Puzzle design
 
-### Tab 1 · History (mechanic: arrange)
-The "Recently closed tabs" list is scrambled. The player restores the tabs in the order they were first opened, using ↑/↓ buttons (or Alt+Arrow keys).
-- Tabs: Cat videos (cats.example), Am I addicted to tabs? (quizbin.example), Cheap flights to anywhere but here (fly.example), How to close a tab that won't close (askthe.example), Email Inbox (mail.example)
-- Start order: email, flights, cat, howto, quiz
-- **Clue:** Menu ⋮ → History lists visit times: 09:02 cat, 09:14 quiz, (09:20 crumb noise), 09:31 flights, 09:48 howto, (09:51 crumb noise), 10:05 email
-- **Solution:** cat, quiz, flights, howto, email. The first letters spell **CACHE**, which is fragment 1
-- Wrong-answer feedback: "N of 5 tabs are in the right place"
-- **Hint:** "These tabs forgot when you opened them. Your browser didn't. It keeps a record: look in its menu."
+### Tab 1 · Captcha, "Prove you're not human" (mechanic: tile selection + perspective switch)
+A reverse CAPTCHA: "Only robots may leave. Select every square a robot would call a cookie." A 4×4 grid of picture tiles, then **Verify**. Robots don't see pictures, they read alt text.
+- **Clue:** Menu ⋮ → **View as robot** (images off, descriptions on) shows each tile's description instead of its picture
+- Grid in reading order (picture / description): 1 cookie / Brown coat button, 2 cat / Chocolate chip cookie, 3 padlock / Padlock, 4 cookie / Round beer coaster, 5 cloud / Almond cookie, 6 cookie / Full moon, 7 car / Car, 8 bell / Coconut cookie, 9 cookie / Pizza seen from above, 10 flower / Flower, 11 umbrella / Hazelnut cookie, 12 fish / Fish, 13 bicycle / Bicycle, 14 cookie / Clock face, 15 key / Key, 16 mouse pointer / Elderflower cookie
+- The 5 cookie **pictures** are traps: their descriptions are not cookies
+- **Solution:** select tiles 2, 5, 8, 11, 16 and Verify. The first letters of their descriptions (in grid order) spell **CACHE**, which is fragment 1
+- Wrong-answer feedback: "You selected N squares. K of them are what a robot would call a cookie." Plus a taunt when any cookie picture is selected
+- **Hint:** "Robots don't look at pictures. They read the words hidden behind them. Your browser can show you the page the way a robot does: check its menu."
+- Accessibility: the alt text is real, so screen-reader users effectively play as the robot from the start
 
-### Tab 2 · Cookies (mechanic: decode with a dial)
-CRUMB's cookie notice is Caesar-shifted by +3: "I WAS BAKED SEVEN DAYS AGO. I AM NOT LEAVING." A dial (0–25) shifts the letters back and shows the decoded text live.
-- **Clue:** the padlock in the address bar → Site data cookies → `crumb_oven_shift = 3`
-- **Question:** "How many days old is CRUMB?" Accept any answer containing a standalone `7` or `seven`. An answer of `3` gets the reply "that's the shift, not my age"
+### Tab 2 · Pop-ups, "Pop-up storm" (mechanic: tell real controls from fake, use a real browser feature, then read + deduce)
+Opening the tab buries CRUMB's bakery receipt under pop-ups:
+- 4 **real browser permission dialogs** ("crumb:// says … wants to show notifications / know your location / use your camera / remember you forever"). Block, Allow and the close button all dismiss them
+- 5 **ads with fake × buttons**. Clicking the fake × or "Claim" spawns two more ads (capped)
+- **Clue:** the pop-ups-blocked icon in the address bar (with a count badge) → **Always block pop-ups from crumb://** removes every ad
+- Close the real dialogs, then read: the receipt says "Baked on Tuesday 9 December" and the page says "Today is Tuesday 16 December"
+- **Question:** "How many days old is CRUMB?" Accept a standalone `7` or `seven`. Specials: `9` → that's the bake date; `16` → that's today; anything else → "compare the day I was baked with today"
 - Fragment 2 = **7 DAYS**
-- **Hint:** "CRUMB's own site keeps a note of how far it shifts its letters. Click the padlock next to the address."
+- **Hint:** "Not every × is a real close button. Real browsers have a better way to stop pop-ups: look at the address bar."
 
 ### Tab 3 · Exit (mechanic: configure using both fragments)
 - **Clue:** Menu → Settings → Privacy → "Clear browsing data" (also the shortcut Ctrl+Shift+Delete). A sticky note says "Browsers can forget things on purpose. Somewhere in its settings."
@@ -84,7 +91,7 @@ The close-tab ×, Back, Forward, Reload and Menu → Exit buttons all make CRUMB
 
 1. **The real tab fights back:** the real `document.title` shows the countdown and taunts. The real favicon is a canvas-drawn cookie that gets **bitten smaller** as time runs out.
 2. **Real cookies:** each fragment is written as a real `document.cookie` (`crumb_fragment_1=CACHE`, `crumb_fragment_2=7DAYS`, `crumb=alive`). Winning deletes them all, and the ending says "Check your real cookies: CRUMB is gone." Restart clears them too.
-3. **CRUMB remembers you:** it quotes your wrong answers back at you ("You typed 3. Adorable.") and the ending verdict reflects how you played.
+3. **CRUMB remembers you:** it quotes your wrong answers back at you ("You typed 16. Adorable.") and the ending verdict reflects how you played.
 4. **3D cookie tin** (Three.js): on the intro you drag to spin it, and Start opens the lid. On a win, the lid comes off and CRUMB bursts into crumbs.
 5. **Sound** made with Web Audio: clicks, error clunk, unlock chime, a crunch on win, ticking in the last 10 seconds.
 
@@ -101,7 +108,7 @@ The close-tab ×, Back, Forward, Reload and Menu → Exit buttons all make CRUMB
 | `SOLUTION-KEY.md` | Sound and docs agent | **Private, gitignored.** Sent to judges separately |
 | `tests/` | Test agent | Playwright suite (see section 8) |
 
-The DOM state hooks that JS toggles and CSS styles: `#app[data-phase=intro|playing|won|timeout]`, `.tab[data-state=locked|open|solved]`, `#timer.is-urgent`, `.digit--flip`, `.jar-cup[data-state=empty|filled]`, `.just-filled`, `.closed-tab`, `.just-moved`, `#closed-tabs.is-solved`, `#decoded-text.is-readable`, `.feedback[data-tone=error|success]`, `.shake`, `.level-enter`, `#crumb-face.is-smug|is-angry|is-scared`, `.banner--pulse`, `.scene3d--fallback`.
+The DOM state hooks that JS toggles and CSS styles: `#app[data-phase=intro|playing|won|timeout]`, `.tab[data-state=locked|open|solved]`, `#timer.is-urgent`, `.digit--flip`, `.jar-cup[data-state=empty|filled]`, `.just-filled`, the captcha grid and robot view (`#captcha`, `#captcha-grid`, `#captcha-mode`, `#menu-robot[aria-checked]`), the pop-up storm (`#popup-layer`, `#btn-popups` with `#popups-count`, `#drawer-popups`, `#btn-block-popups`), `.feedback[data-tone=error|success]`, `.shake`, `.level-enter`, `#crumb-face.is-smug|is-angry|is-scared`, `.banner--pulse`, `.scene3d--fallback`.
 
 Debug parameter: `?seconds=N` starts the clock at N seconds, for recording the timeout clip in the demo.
 
@@ -121,6 +128,7 @@ Use Playwright with headless Chromium (browsers are cached in `%LOCALAPPDATA%/ms
 | 0 | Decide story, puzzles and answers, write PRODUCT.md and the design contract | ✅ done |
 | 1 | `index.html` skeleton (DOM contract), fonts downloaded | ✅ done |
 | 2 | Parallel build: game.js, style.css, scene3d.js, sfx.js and docs, tests | ⏳ in progress |
+| 2b | Puzzle redesign: tab 1 History → reverse CAPTCHA (robot view), tab 2 Cookie cipher → pop-up storm. Fastest walkthrough is now longer, about 2–3 min | ⏳ in progress |
 | 3 | Integrate, run Playwright, fix every logic and visual bug | ☐ |
 | 4 | Impeccable `audit` and finish review, mobile and accessibility pass | ☐ |
 | 5 | Deploy to GitHub Pages, test the live link on a phone, record the timeout clip | ☐ |
